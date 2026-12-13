@@ -11,6 +11,8 @@ uniform sampler2D image;
 out vec4 FragColor;
 
 void main() {
-    // Color
-    FragColor = texture(image, model_uv);
+    //color
+    vec4 tex = texture(image, model_uv);
+    float L = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+    FragColor = vec4(vec3(L), tex.a);
 }

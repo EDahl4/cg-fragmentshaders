@@ -9,6 +9,8 @@ import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { VideoTexture } from '@babylonjs/core/Materials/Textures/videoTexture';
+import '@babylonjs/core/Engines/Extensions/engine.dynamicTexture';
+import '@babylonjs/core/Engines/Extensions/engine.videoTexture';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
@@ -35,7 +37,7 @@ let data = reactive({
 function createShaderMaterial(shader, scene) {
     let material = new ShaderMaterial(shader, scene, BASE_URL + 'shaders/' + shader, {
         attributes: ['position', 'uv'],
-        uniforms: ['worldViewProjection'],
+        uniforms: ['worldViewProjection', "time"],
         samplers: ['image']
     });
     material.backFaceCulling = false;
@@ -130,7 +132,6 @@ onMounted(() => {
     data.scene = new Scene(engine);
     data.scene.useRightHandedSystem = true;
     data.scene.skipFrustumClipping = true;
-
     // Add a camera to the scene
     let camera = new UniversalCamera('camera', new Vector3(0.0, 0.0, 0.0), data.scene);
     camera.detachControl();
@@ -182,8 +183,10 @@ onMounted(() => {
     // Assign triangle a material
     rect.material = data.materials.standard;
 
+    let time = 0;
     // Animation function - called before each frame gets rendered
     data.scene.onBeforeRenderObservable.add(() => {
+        time += engine.getDeltaTime() / 1000;
         if (data.filter !== rect.material.name) {
             rect.material = data.materials[data.filter];
         }
@@ -191,6 +194,7 @@ onMounted(() => {
         if (data.textures[data.selected_texture] !== null) {
             data.materials[data.filter].setTexture('image', data.textures[data.selected_texture]);
         }
+        data.materials[data.filter].setFloat('time', time);
     });
 
     // Render every frame
