@@ -39,8 +39,9 @@ function createShaderMaterial(shader, scene) {
         attributes: ['position', 'uv'],
         uniforms: ['worldViewProjection', "time"],
         samplers: ['image']
-    });
+    }, false);
     material.backFaceCulling = false;
+    material.allowShaderHotSwapping = false;
     return material;
 }
 
